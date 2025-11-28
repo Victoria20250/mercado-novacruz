@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Meu Carrinho - Mercado Nova Cruz</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; display: flex; flex-direction: column; min-height: 100vh; font-family: 'Roboto', sans-serif; }
+        .cart-header { background-color: #0047AB; color: white; padding: 20px; border-radius: 10px 10px 0 0; }
+        .table thead { background-color: #e9ecef; }
+        .total-box { background-color: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: navbar}"></div>
+
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="cart-header d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0 fw-bold">🛒 Seu Carrinho</h4>
+                        <span class="badge bg-warning text-dark" th:text="${venda.itens.size()} + ' itens'">0 itens</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0">
+                            <thead class="text-uppercase small text-muted">
+                                <tr>
+                                    <th class="ps-4">Produto</th>
+                                    <th class="text-center">Qtd</th>
+                                    <th class="text-end">Unitário</th>
+                                    <th class="text-end pe-4">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="item : ${venda.itens}">
+                                    <td class="ps-4 align-middle fw-bold text-dark" th:text="${item.produto.nome}"></td>
+                                    <td class="text-center align-middle" th:text="${item.quantidade}"></td>
+                                    <td class="text-end align-middle">R$ <span th:text="${#numbers.formatDecimal(item.precoUnitario, 1, 2, 'COMMA')}"></span></td>
+                                    <td class="text-end pe-4 align-middle fw-bold text-primary">R$ <span th:text="${#numbers.formatDecimal(item.valorTotalItem, 1, 2, 'COMMA')}"></span></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(venda.itens)}">
+                                    <td colspan="4" class="text-center py-5 text-muted">
+                                        <h5>Seu carrinho está vazio 😢</h5>
+                                        <a href="/" class="btn btn-outline-primary mt-3">Continuar Comprando</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 mt-4 mt-lg-0">
+                <div class="total-box">
+                    <h5 class="fw-bold mb-4" style="color: #0047AB;">Resumo do Pedido</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal</span>
+                        <span class="fw-bold">R$ <span th:text="${#numbers.formatDecimal(venda.valorTotal, 1, 2, 'COMMA')}">0,00</span></span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="h5 fw-bold">Total</span>
+                        <span class="h4 fw-bold text-success">R$ <span th:text="${#numbers.formatDecimal(venda.valorTotal, 1, 2, 'COMMA')}">0,00</span></span>
+                    </div>
+
+                    <form action="/vendas/finalizar" method="post">
+                        <button type="submit" class="btn btn-success w-100 btn-lg fw-bold shadow-sm" th:disabled="${#lists.isEmpty(venda.itens)}">
+                            FINALIZAR COMPRA ✅
+                        </button>
+                    </form>
+                    
+                    <a href="/vendas/cancelar" class="btn btn-outline-danger w-100 mt-2 btn-sm" onclick="return confirm('Esvaziar carrinho?');">Limpar Carrinho</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
