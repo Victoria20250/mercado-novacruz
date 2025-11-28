@@ -1,0 +1,49 @@
+<nav th:fragment="navbar" class="navbar navbar-expand-lg sticky-top" style="background-color: #0047AB; border-bottom: 4px solid #FFD700;">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 text-white fw-bold" href="/" style="font-size: 1.5rem;">
+            🛒 MERCADO <span style="color: #FFD700;">NOVA CRUZ</span>
+        </a>
+        
+        <button class="navbar-toggler border-white" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-center">
+                <li class="nav-item"><a class="nav-link text-white fw-bold mx-2" href="/">Início</a></li>
+                <li class="nav-item"><a class="nav-link text-white fw-bold mx-2" href="/produtos">Ofertas</a></li>
+                
+                <li class="nav-item" th:if="${session.usuarioLogado != null && session.usuarioLogado.tipo == 'VENDEDOR'}">
+                    <a class="nav-link fw-bold mx-2 px-3 rounded" href="/admin/produtos" style="background-color: #003580; color: #FFD700; border: 1px solid #FFD700;">
+                        ⚙️ Gerenciar
+                    </a>
+                </li>
+
+                <li class="nav-item ms-2 me-3">
+                    <a href="/vendas/nova" class="btn fw-bold d-flex align-items-center gap-2" style="background-color: #FFD700; color: #0047AB; border-radius: 50px; padding: 8px 20px;">
+                        🛒 Carrinho
+                    </a>
+                </li>
+
+                <li class="nav-item border-start border-white-50 mx-2" style="height: 25px;"></li>
+
+                <li class="nav-item d-flex align-items-center gap-3" th:if="${session.usuarioLogado == null}">
+                    <a href="/login" class="text-white fw-bold text-decoration-none">Entrar</a>
+                    <a href="/usuarios/novo" class="btn btn-warning fw-bold text-dark rounded-pill px-4">Cadastrar</a>
+                </li>
+
+                <li class="nav-item dropdown ms-3" th:if="${session.usuarioLogado != null}">
+                    <a class="nav-link dropdown-toggle text-white fw-bold" href="#" role="button" data-bs-toggle="dropdown">
+                        👤 Olá, <span th:text="${session.usuarioLogado.nome.split(' ')[0]}">Cliente</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow">
+                        <li><a class="dropdown-item" href="/usuarios/perfil">👤 Meu Perfil</a></li>
+                        <li><a class="dropdown-item" href="/meus-pedidos">📦 Meus Pedidos</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="/logout">🚪 Sair</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

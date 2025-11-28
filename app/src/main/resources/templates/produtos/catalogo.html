@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ofertas - Mercado Nova Cruz</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Roboto', sans-serif; background-color: #f8f9fa; display: flex; flex-direction: column; min-height: 100vh; }
+        .sidebar { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .cat-link { display: block; padding: 10px; color: #555; text-decoration: none; border-bottom: 1px solid #eee; font-weight: 500; transition: 0.2s; }
+        .cat-link:hover, .cat-link.active { color: #0047AB; background-color: #f0f8ff; padding-left: 15px; font-weight: bold; }
+        .card-produto { border: none; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); background: white; transition: transform 0.2s; }
+        .card-produto:hover { transform: translateY(-5px); }
+        .card-price { color: #0047AB; font-weight: 900; font-size: 1.4rem; }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: navbar}"></div>
+
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-md-3 mb-4">
+                <div class="sidebar">
+                    <h5 class="fw-bold mb-3" style="color: #0047AB;">Categorias</h5>
+                    <a href="/produtos" class="cat-link" th:classappend="${categoriaAtiva == null} ? 'active'">Todas</a>
+                    <div th:each="cat : ${categorias}">
+                        <a th:href="@{/produtos(categoriaId=${cat.id})}" 
+                           class="cat-link" 
+                           th:classappend="${categoriaAtiva == cat.id} ? 'active'"
+                           th:text="${cat.nome}"></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-9">
+                <h3 class="fw-bold mb-4" style="color: #0047AB;">
+                    <span th:if="${categoriaAtiva == null}">Todas as Ofertas</span>
+                    <span th:if="${categoriaAtiva != null}">Produtos da Categoria</span>
+                </h3>
+
+                <div class="row row-cols-1 row-cols-md-3 g-4">
+                    <div class="col" th:each="prod : ${produtos}">
+                        <div class="card card-produto h-100">
+                            <div class="card-body d-flex flex-column">
+                                <span class="badge bg-warning text-dark align-self-start mb-2" th:text="${prod.categoria.nome}"></span>
+                                <h5 class="card-title fw-bold text-dark" th:text="${prod.nome}"></h5>
+                                
+                                <p class="text-muted small flex-grow-1" th:text="${prod.descricao}">Sem descrição.</p>
+                                
+                                <div class="mt-3 pt-3 border-top">
+                                    <div class="card-price mb-3">R$ <span th:text="${#numbers.formatDecimal(prod.preco, 1, 2, 'COMMA')}"></span></div>
+                                    
+                                    <form action="/vendas/adicionar-item" method="post">
+                                        <input type="hidden" name="produtoId" th:value="${prod.id}">
+                                        
+                                        <div class="input-group">
+                                            <input type="number" name="quantidade" value="1" min="1" class="form-control text-center" style="max-width: 70px;">
+                                            <button type="submit" class="btn btn-primary fw-bold flex-grow-1" style="background-color: #0047AB;">Adicionar</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12" th:if="${#lists.isEmpty(produtos)}">
+                        <div class="alert alert-info text-center">Nenhum produto encontrado.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
